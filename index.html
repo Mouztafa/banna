@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة متابعة خطة إدارة المرافق - مركز الرعاية الصحية الأولية ببنا أبو صير</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#101a33;
+      --card2:#0f1830;
+      --text:#e9eefc;
+      --muted:#b9c4e6;
+      --accent:#6aa6ff;
+      --accent2:#8a5cff;
+      --ok:#3ddc97;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    [data-theme="light"]{
+      --bg:#f6f8ff;
+      --card:#ffffff;
+      --card2:#ffffff;
+      --text:#0e1530;
+      --muted:#4a567a;
+      --accent:#2768ff;
+      --accent2:#6d3cff;
+      --border:rgba(13,22,48,.10);
+      --shadow: 0 10px 26px rgba(10,16,30,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(106,166,255,.16), transparent 55%),
+                  radial-gradient(900px 700px at 90% 10%, rgba(138,92,255,.14), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.65;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1200px; margin:0 auto; padding:18px}
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0));
+      padding:12px 0 8px;
+    }
+    [data-theme="light"] header{
+      background: linear-gradient(to bottom, rgba(255,255,255,.75), rgba(255,255,255,0));
+    }
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      padding:10px 14px;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+    }
+    [data-theme="light"] .topbar{background: rgba(255,255,255,.9)}
+    .brand{
+      display:flex; align-items:center; gap:10px; min-width: 240px;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: var(--shadow);
+      display:grid; place-items:center; font-weight:800;
+    }
+    .brand h1{font-size:14px; margin:0}
+    .brand p{margin:0; font-size:12px; color:var(--muted)}
+    .actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:14px;
+      cursor:pointer;
+      display:inline-flex; gap:8px; align-items:center;
+      transition: transform .08s ease, background .2s ease;
+      font-size:13px;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.10)}
+    .btn:active{transform: scale(.98)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(106,166,255,.28), rgba(138,92,255,.20));
+      border-color: rgba(106,166,255,.35);
+    }
+    .search{
+      display:flex; align-items:center; gap:8px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:8px 10px;
+      min-width: 280px;
+      background: rgba(255,255,255,.05);
+    }
+    .search input{
+      width:100%;
+      border:none; outline:none;
+      background:transparent;
+      color:var(--text);
+      font-size:13px;
+    }
+    .search input::placeholder{color:rgba(185,196,230,.75)}
+    [data-theme="light"] .search input::placeholder{color:rgba(74,86,122,.75)}
+    main{padding:14px 0 40px}
+    .grid{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr;}
+      .brand{min-width:auto}
+      .search{min-width: 200px; flex:1}
+    }
+    .card{
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    [data-theme="light"] .card{background: var(--card)}
+    .card .hd{
+      padding:14px 14px 10px;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .title{margin:0; font-size:14px}
+    .sub{margin:0; font-size:12px; color:var(--muted)}
+    .card .bd{padding:0 14px 14px}
+    .kpis{
+      display:grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:10px;
+    }
+    .kpi{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .v{font-size:18px; font-weight:800}
+    .kpi .l{font-size:12px; color:var(--muted)}
+    .badge{
+      font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid var(--border);
+      color:var(--muted);
+      display:inline-flex; align-items:center; gap:6px;
+      white-space:nowrap;
+    }
+    .badge.ok{color:var(--ok); border-color:rgba(61,220,151,.35)}
+    .badge.warn{color:var(--warn); border-color:rgba(255,204,102,.35)}
+    .badge.bad{color:var(--bad); border-color:rgba(255,107,107,.35)}
+    nav{
+      display:flex; flex-direction:column; gap:8px;
+      padding:10px 10px 14px;
+    }
+    .navbtn{
+      text-align:right;
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      font-size:13px;
+    }
+    .navbtn:hover{background: rgba(255,255,255,.08)}
+    .navbtn.active{
+      border-color: rgba(106,166,255,.45);
+      background: linear-gradient(135deg, rgba(106,166,255,.18), rgba(138,92,255,.12));
+    }
+    .section{
+      display:none;
+      padding:14px;
+    }
+    .section.active{display:block}
+    .twoCols{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 980px){ .twoCols{grid-template-columns:1fr;} }
+
+    .list{
+      margin:10px 0 0; padding:0 18px 0 0;
+      color:var(--text);
+    }
+    .list li{margin:6px 0; color:var(--text)}
+    .muted{color:var(--muted)}
+    .divider{height:1px; background:var(--border); margin:12px 0}
+    details{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.03);
+      margin-top:10px;
+    }
+    details > summary{
+      cursor:pointer;
+      font-weight:700;
+      list-style:none;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    details > summary::-webkit-details-marker{display:none}
+    .tableWrap{
+      overflow:auto;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width: 720px;
+      font-size:13px;
+    }
+    th, td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{
+      position:sticky; top:0;
+      background: rgba(15,24,48,.85);
+      backdrop-filter: blur(8px);
+      text-align:right;
+      font-size:12px;
+      color: var(--muted);
+      z-index:2;
+    }
+    [data-theme="light"] th{background: rgba(246,248,255,.9)}
+    tr:hover td{background: rgba(106,166,255,.06)}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    .chip{
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      cursor:pointer;
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      user-select:none;
+    }
+    .chip.active{
+      border-color: rgba(106,166,255,.45);
+      background: rgba(106,166,255,.14);
+    }
+    .note{
+      border:1px dashed rgba(106,166,255,.55);
+      background: rgba(106,166,255,.10);
+      padding:10px 12px;
+      border-radius:16px;
+      margin-top:10px;
+      color: var(--text);
+    }
+    .formgrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 980px){ .formgrid{grid-template-columns:1fr;} }
+    label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px}
+    input, select, textarea{
+      width:100%;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      outline:none;
+      font-size:13px;
+    }
+    textarea{min-height: 120px; resize: vertical}
+    .footer{
+      margin-top:14px;
+      font-size:12px;
+      color: var(--muted);
+      text-align:center;
+    }
+    .printOnly{display:none}
+    @media print{
+      header, .sidebar, .actions, .chips, .note, .btn, .search {display:none !important}
+      .grid{grid-template-columns:1fr}
+      .section{display:block !important}
+      body{background:#fff; color:#000}
+      .card{box-shadow:none}
+      .printOnly{display:block}
+      a{color:#000; text-decoration:none}
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">FM</div>
+          <div>
+            <h1>لوحة متابعة خطة إدارة المرافق</h1>
+            <p>مركز الرعاية الصحية الأولية ببنا أبو صير • جاهار (GAHAR)</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <div class="search" title="ابحث داخل الصفحة">
+            <span class="muted">🔎</span>
+            <input id="q" type="search" placeholder="ابحث: مولد، مياه، صيانة، مؤشرات..." />
+          </div>
+          <button class="btn" id="toggleTheme" type="button">🌓 <span>تغيير الوضع</span></button>
+          <button class="btn primary" id="printBtn" type="button">🖨️ <span>طباعة / PDF</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Sidebar -->
+      <aside class="card sidebar">
+        <div class="hd">
+          <div>
+            <p class="title">قائمة الأقسام</p>
+            <p class="sub">تنقل سريع + عرض مناسب للموبايل</p>
+          </div>
+          <span class="badge ok" title="حالة الخطة">● إصدار 1</span>
+        </div>
+        <nav id="nav">
+          <button class="navbtn active" data-target="sec-overview">نظرة عامة <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-goals">الأهداف والمجال <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-defs">التعريفات <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-team">الأفراد والمسؤوليات <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-systems">أنظمة المرافق والبدائل <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-risks">المخاطر وخطط التعامل <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-checks">جداول الفحص والصيانة <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-corrective">الإجراءات التصحيحية <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-kpis">مؤشرات الأداء والتقييم <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-forms">النماذج والسجلات <span class="muted">›</span></button>
+          <button class="navbtn" data-target="sec-refs">المراجع والمرفقات <span class="muted">›</span></button>
+        </nav>
+
+        <div class="bd">
+          <div class="divider"></div>
+          <div class="kpis">
+            <div class="kpi">
+              <div class="v">EFS.11 / GSR.18</div>
+              <div class="l">كود السياسة</div>
+            </div>
+            <div class="kpi">
+              <div class="v">5/6/2025</div>
+              <div class="l">تاريخ الإصدار</div>
+            </div>
+            <div class="kpi">
+              <div class="v">4/6/2028</div>
+              <div class="l">تاريخ المراجعة</div>
+            </div>
+            <div class="kpi">
+              <div class="v">19</div>
+              <div class="l">عدد الصفحات</div>
+            </div>
+          </div>
+
+          <div class="note">
+            <strong>ملاحظة:</strong> هذه اللوحة مبنية على خطة إدارة المرافق الرسمية بالمركز (الملف المرفوع). ويمكن طباعتها كـ PDF للتقديم.
+          </div>
+
+          <div class="footer">
+            مسؤول المرافق: <strong>أنت</strong> • جهة العرض: <strong>GAHAR</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Content -->
+      <section class="card">
+        <div class="hd">
+          <div>
+            <p class="title" id="sectionTitle">نظرة عامة</p>
+            <p class="sub muted">ملخص تنفيذي سريع + أهم النقاط للمراجعين</p>
+          </div>
+          <span class="badge warn" id="filterBadge" title="فلترة/بحث">بدون فلترة</span>
+        </div>
+
+        <div class="bd">
+          <div class="printOnly">
+            <h2 style="margin:0 0 6px">خطة إدارة المرافق – مركز الرعاية الصحية الأولية ببنا أبو صير</h2>
+            <p style="margin:0 0 10px">مستخرج للعرض والطباعة.</p>
+            <hr />
+          </div>
+
+          <!-- OVERVIEW -->
+          <div class="section active" id="sec-overview">
+            <div class="twoCols">
+              <div class="card" style="box-shadow:none">
+                <div class="hd">
+                  <div>
+                    <p class="title">بيانات الوثيقة</p>
+                    <p class="sub">مديرية الشؤون الصحية بالغربية – الإدارة الصحية بسمنود – قسم الصيانة</p>
+                  </div>
+                </div>
+                <div class="bd">
+                  <ul class="list">
+                    <li><strong>عنوان السياسة:</strong> خطة إدارة المرافق</li>
+                    <li><strong>القسم:</strong> جميع الأقسام</li>
+                    <li><strong>إعداد:</strong> مراجعة لجنة الجودة</li>
+                    <li><strong>اعتماد:</strong> الصيانة • مسئول الجودة • مدير المركز</li>
+                    <li><strong>قسم الصيانة بالإدارة:</strong> د/ خلود العاملي • د/ حامد</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="card" style="box-shadow:none">
+                <div class="hd">
+                  <div>
+                    <p class="title">ملخص تنفيذي</p>
+                    <p class="sub">أهم عناصر الخطة في دقيقة واحدة</p>
+                  </div>
+                  <span class="badge ok">جاهز للعرض</span>
+                </div>
+                <div class="bd">
+                  <ul class="list">
+                    <li>الخطة تضمن <strong>سلامة وكفاءة مرافق المركز</strong> واستمرارية الخدمة 24/7.</li>
+                    <li>وجود <strong>مصادر بديلة</strong> للكهرباء (مولد + ATS) ومخزون سولار وخطط طوارئ.</li>
+                    <li>وجود <strong>خزانات مياه</strong> احتياطية + مضخات بالتبادل + إجراءات عند الانقطاع.</li>
+                    <li>جداول واضحة للفحص (يومي/أسبوعي/شهري/ربع سنوي/نصف شهري/سنوي) لكل مرفق.</li>
+                    <li>تحديد <strong>إجراءات تصحيحية</strong> للأعطال + توثيق + عقود صيانة + سجلات.</li>
+                    <li>مؤشرات أداء لقياس الالتزام والتحسين السنوي.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <details open>
+              <summary>📌 محتويات الخطة (Quick Map) <span class="muted">اضغط للطي/الفتح</span></summary>
+              <div class="divider"></div>
+              <ul class="list">
+                <li>الأهداف • المجال • التعريفات</li>
+                <li>الأفراد المؤهلون للصيانة الدورية/التصحيحية</li>
+                <li>حصر أنظمة المرافق + بدائل احتياطية + مخاطر وانقطاع الخدمات</li>
+                <li>تدريب العاملين</li>
+                <li>الفحص والاختبار الدوري + الصيانة التصحيحية</li>
+                <li>اختبار المولد بحمل وبدون حمل + توفير الوقود</li>
+                <li>تطهير خزانات المياه واختبار الجودة</li>
+                <li>الصيانة الوقائية وفق توصيات الشركات المصنعة</li>
+                <li>مؤشرات الأداء + تقييم سنوي</li>
+                <li>النماذج والسجلات + المراجع</li>
+              </ul>
+            </details>
+          </div>
+
+          <!-- GOALS -->
+          <div class="section" id="sec-goals">
+            <div class="twoCols">
+              <div>
+                <h3 style="margin:0 0 6px">الأهداف</h3>
+                <ul class="list">
+                  <li>ضمان سلامة وكفاءة أنظمة المرافق لجميع الأقسام والتجهيزات وأن تعمل بحالة جيدة طوال الوقت.</li>
+                  <li>توفير بيئة آمنة للمرضى والزوار والعاملين طوال 24 ساعة / 7 أيام.</li>
+                  <li>تقليل مخاطر أعطال التشغيل عبر الفحص المنتظم والاختبار والصيانة والإصلاح للمرافق الأساسية.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 style="margin:0 0 6px">المجال</h3>
+                <p class="muted" style="margin:0">
+                  متابعة جميع المرافق والخدمات وضمان استمرارية توافرها 24/7 لجميع الأقسام الطبية وغير الطبية وجميع المتواجدين بالمنشأة (عاملين/مرضى/زوار).
+                </p>
+                <div class="note">
+                  <strong>نقطة جاهار:</strong> ركّز أثناء العرض على “استمرارية الخدمة” + “التوثيق” + “البدائل الاحتياطية”.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DEFINITIONS -->
+          <div class="section" id="sec-defs">
+            <h3 style="margin:0 0 6px">التعريفات الرئيسية</h3>
+            <details open>
+              <summary>🏢 إدارة المرافق</summary>
+              <p class="muted">
+                تنسيق الأعمال بين المباني والأفراد والبنية التحتية وخدمات المرافق (طاقة/مياه/صرف/غازات...) لتحقيق استدامة الخدمات بأمان وإطالة العمر الافتراضي للأصول.
+              </p>
+            </details>
+            <details>
+              <summary>🧰 الصيانة الوقائية</summary>
+              <p class="muted">
+                فحوصات وإجراءات دورية حسب خطة زمنية لمعالجة القصور قبل وقوع العطل أو التوقف.
+              </p>
+            </details>
+            <details>
+              <summary>🚨 الصيانة الطارئة التصحيحية</summary>
+              <p class="muted">
+                عمليات إصلاح نتيجة تلف مفاجئ يؤدي لتوقف غير مخطط له.
+              </p>
+            </details>
+            <details>
+              <summary>🛠️ الإصلاحات الكبيرة / العمرات</summary>
+              <p class="muted">
+                أعمال صيانة تتجاوز حد معين (تكلفة/أهمية أجزاء/تغطية شاملة لأجزاء المعدة).
+              </p>
+            </details>
+            <details>
+              <summary>♻️ التجديد والإحلال</summary>
+              <p class="muted">
+                تطوير الأماكن أو إحلال معدات انتهى عمرها الافتراضي وتحسين كفاءة الاستخدام.
+              </p>
+            </details>
+          </div>
+
+          <!-- TEAM -->
+          <div class="section" id="sec-team">
+            <h3 style="margin:0 0 10px">الأفراد المؤهلون والمسؤوليات</h3>
+            <div class="twoCols">
+              <div>
+                <h4 style="margin:0 0 6px">التشكيل</h4>
+                <ul class="list">
+                  <li>يوجد <strong>فني هندسي بالمركز</strong> + فريق بالإدارة الصحية بسمنود لإدارة المرافق.</li>
+                  <li>فنيين كهرباء + مسؤولي المولد.</li>
+                  <li>فني صيانة التكييفات.</li>
+                  <li>فني صيانة الثلاجات.</li>
+                  <li>فنيين صيانة الأجهزة (متابعة دورية من مركز صيانة الغربية).</li>
+                </ul>
+              </div>
+              <div>
+                <h4 style="margin:0 0 6px">مسؤولياتك كمـسؤول مرافق (مختصر عملي)</h4>
+                <ul class="list">
+                  <li>ضمان تطبيق جداول الفحص والتسجيل (يومي/أسبوعي/شهري...).</li>
+                  <li>متابعة اختبارات المولد (بحمل/بدون حمل) + الوقود.</li>
+                  <li>متابعة تطهير خزانات المياه وأخذ العينات وفق الجدول.</li>
+                  <li>الإبلاغ والتوثيق: طلب إصلاح + سجل أعطال + متابعة الشركات المتعاقدة.</li>
+                  <li>مراجعة مؤشرات الأداء سنويًا ورفع توصيات التحسين.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="note">
+              <strong>اقتراح للعرض:</strong> اذكر إن كل “مرفق” له (مسؤول/معدل فحص/سجل توثيق/إجراء تصحيحي/عقد صيانة) — دي نقطة قوية أمام المقيم.
+            </div>
+          </div>
+
+          <!-- SYSTEMS -->
+          <div class="section" id="sec-systems">
+            <h3 style="margin:0 0 10px">أنظمة المرافق وتوفير مرافق احتياطية</h3>
+
+            <details open>
+              <summary>⚡ الكهرباء (مصادر رئيسية + بدائل)</summary>
+              <ul class="list">
+                <li>مصدر أساسي: خط كهرباء من شركة الكهرباء جهد متوسط <strong>(11000 فولت)</strong>.</li>
+                <li>بديل: <strong>مولد كمنز أمريكي 130–131 ك.ف.أ</strong> يغذي المبنى القديم والجديد.</li>
+                <li>تحويل تلقائي عبر <strong>ATS خلال ~ 27 ثانية</strong>.</li>
+                <li>خزان سولار للمولد: <strong>300 لتر</strong> يكفي تقريبًا <strong>24 ساعة</strong>، وعند وصول المخزون <strong>200 لتر</strong> يتم طلب شراء.</li>
+              </ul>
+
+              <div class="tableWrap" style="margin-top:10px">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المصدر البديل</th>
+                      <th>العدد</th>
+                      <th>بلد المنشأ</th>
+                      <th>الحالة</th>
+                      <th>القدرة</th>
+                      <th>أماكن التغذية</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>مولد ماركة كمنز (Cummins)</td>
+                      <td>1</td>
+                      <td>أمريكي</td>
+                      <td>يعمل بحالة جيدة</td>
+                      <td>130–131 ك.ف.أ</td>
+                      <td>المبنى القديم والجديد</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <details>
+              <summary>🛗 المصعد</summary>
+              <ul class="list">
+                <li>عدد 1 أسانسير ماركة <strong>شاندلر/شالدنر</strong> حمولة <strong>650 كجم</strong>، يغطي جميع الأدوار بالمبنى الجديد.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>💧 المياه</summary>
+              <ul class="list">
+                <li>مصدر رئيسي: خط مياه من البلدية.</li>
+                <li>خزانات: <strong>4 خزانات</strong> سعة كل خزان <strong>2000 لتر</strong> (إجمالي 8 م³).</li>
+                <li>مضخات: 2 مضخة لملء الخزانات بالتبادل + 2 مضخة لضخ المياه للأقسام بالتبادل.</li>
+                <li>في الطوارئ: الخزانات تكفي تقريبًا <strong>12 ساعة</strong>.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>🔥 أنظمة الحريق</summary>
+              <ul class="list">
+                <li>كواشف دخان + كواسر حريق.</li>
+                <li>الإبلاغ: الاتصال بالسويتش/الإذاعة الداخلية/إبلاغ مسؤول السويتش.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>🧩 جرد أنظمة المرافق بالمركز (مختصر)</summary>
+              <div class="tableWrap" style="margin-top:10px">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>نوع المرافق</th>
+                      <th>أمثلة/مكونات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>ميكانيكية</td>
+                      <td>تكييفات • ثلاجات • سخانات • شفاطات</td>
+                    </tr>
+                    <tr>
+                      <td>كهربائية</td>
+                      <td>مصادر رئيسية • مولد • كشافات إضاءة • لوحات أساسية/فرعية</td>
+                    </tr>
+                    <tr>
+                      <td>مياه</td>
+                      <td>شبكة عمومية + مواتير • خزانات للطوارئ</td>
+                    </tr>
+                    <tr>
+                      <td>صرف صحي</td>
+                      <td>دورات مياه • شبكة صرف • غرف تفتيش</td>
+                    </tr>
+                    <tr>
+                      <td>تكنولوجيا واتصالات</td>
+                      <td>إذاعة داخلية • كمبيوتر • كاميرات • إنترنت</td>
+                    </tr>
+                    <tr>
+                      <td>كشف حريق</td>
+                      <td>كواشف دخان • لوحة إنذارات</td>
+                    </tr>
+                    <tr>
+                      <td>معدات غير طبية</td>
+                      <td>غسالات • فلاتر مياه • تقطير • كولديرات • ماكينات • مواتير • بوتاجازات</td>
+                    </tr>
+                    <tr>
+                      <td>أثاث غير طبي</td>
+                      <td>مكاتب • دواليب • كراسي • وحدات أدراج • مناضد</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- RISKS -->
+          <div class="section" id="sec-risks">
+            <h3 style="margin:0 0 10px">المخاطر المرتبطة بانقطاع الخدمات وخطط التعامل</h3>
+
+            <details open>
+              <summary>⚡ انقطاع التيار الكهربائي</summary>
+              <ul class="list">
+                <li>التحويل تلقائياً إلى المولد عبر ATS خلال ~27 ثانية.</li>
+                <li>عند عودة التيار: يتوقف المولد أوتوماتيكياً عبر ATS.</li>
+                <li>في حال عطل ATS: تحويل يدوي للتيار بواسطة مسؤول الكهرباء.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>🛢️ نفاد سولار المولد</summary>
+              <ul class="list">
+                <li>الخزان 300 لتر يكفي تقريبًا 24 ساعة.</li>
+                <li>عند وصول المخزون إلى 200 لتر: يتم طلب شراء من أقرب بنزينة للتعويض.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>💧 انقطاع المياه</summary>
+              <ul class="list">
+                <li>الاعتماد على 4 خزانات (2000 لتر لكل خزان) تكفي حوالي 12 ساعة.</li>
+                <li>الاتصال بشركة المياه لإمداد المركز بسيارات مياه لإعادة التعبئة.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>📡 أعطال الاتصالات</summary>
+              <ul class="list">
+                <li>متابعة الأجهزة بالأماكن المختلفة وتحديد طبيعة المشكلة.</li>
+                <li>إذا كان العطل خارجي: إبلاغ الشركة المصرية للاتصالات بسرعة الإصلاح.</li>
+              </ul>
+            </details>
+          </div>
+
+          <!-- CHECKS -->
+          <div class="section" id="sec-checks">
+            <h3 style="margin:0 0 8px">جداول الفحص/الاختبار/الصيانة (تفاعلية)</h3>
+            <p class="muted" style="margin:0 0 8px">اختر فلتر “المعدل” أو “المرفق” لتقليل الجدول.</p>
+
+            <div class="chips" id="chips">
+              <span class="chip active" data-rate="all">الكل</span>
+              <span class="chip" data-rate="يومي">يومي</span>
+              <span class="chip" data-rate="أسبوعي">أسبوعي</span>
+              <span class="chip" data-rate="شهري">شهري</span>
+              <span class="chip" data-rate="نصف شهري">نصف شهري</span>
+              <span class="chip" data-rate="كل 3 شهور">كل 3 شهور</span>
+              <span class="chip" data-rate="كل 6 شهور">كل 6 شهور</span>
+              <span class="chip" data-rate="سنوي">سنوي</span>
+            </div>
+
+            <div class="tableWrap" style="margin-top:10px">
+              <table id="scheduleTable">
+                <thead>
+                  <tr>
+                    <th>المرفق</th>
+                    <th>معدل الفحص/الصيانة</th>
+                    <th>القائم بالفحص</th>
+                    <th>عناصر الفحص (مختصر)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-rate="يومي">
+                    <td>المولد الكهربي</td>
+                    <td>يومي</td>
+                    <td>مسؤول الكهرباء والمولد</td>
+                    <td>حالة التشغيل • جهد/شحن البطارية • أمبير/حرارة • الوقود • ساعات التشغيل • تسريب سوائل • الإنذارات • ضغط الزيت • جهد المولد</td>
+                  </tr>
+                  <tr data-rate="أسبوعي">
+                    <td>المولد (بدون حمل)</td>
+                    <td>أسبوعي</td>
+                    <td>مسؤول الكهرباء والمولد</td>
+                    <td>تشغيل بدون أحمال + مراجعة عناصر اليومي + ضغط الزيت + جهد المولد</td>
+                  </tr>
+                  <tr data-rate="شهري">
+                    <td>المولد (بحمل)</td>
+                    <td>شهري</td>
+                    <td>مسؤول الكهرباء والمولد</td>
+                    <td>اختبار بحمل + تسجيل قراءة الأمبير والتأكد من توافق القدرة مع الأحمال</td>
+                  </tr>
+                  <tr data-rate="شهري">
+                    <td>فحص المولد بواسطة الشركة</td>
+                    <td>شهري</td>
+                    <td>الشركة المتعاقدة</td>
+                    <td>فحص المحرك (زيت/سيور/تسريب/صوت) + فحص كهرباء المولد (بطارية/فولت/ذبذبة/حمل/حساسات)</td>
+                  </tr>
+                  <tr data-rate="نصف شهري">
+                    <td>الأسانسير</td>
+                    <td>نصف شهري</td>
+                    <td>الشركة المتعاقدة</td>
+                    <td>فحص الكابينة • حركة/اهتزاز • إنارة • فرامل • أسلاك • كارتة/مراوح/أزرار • أبواب • جرس الطوارئ</td>
+                  </tr>
+                  <tr data-rate="أسبوعي">
+                    <td>لوحات الكهرباء الأساسية والفرعية</td>
+                    <td>أسبوعي</td>
+                    <td>مسؤول الكهرباء</td>
+                    <td>عدادات (فولت/أمبير...) • أجهزة حماية • فيوزات • قضبان • محولات • أرضي • مراوح شفط • تسجيل قراءات</td>
+                  </tr>
+                  <tr data-rate="شهري">
+                    <td>الإضاءة</td>
+                    <td>شهري</td>
+                    <td>قسم الصيانة بالمركز</td>
+                    <td>فحص الكشافات ومصادر الإضاءة</td>
+                  </tr>
+                  <tr data-rate="اسبوعيا">
+                    <td>المياه (المواتير/الخزان/المحابس)</td>
+                    <td>أسبوعي</td>
+                    <td>قسم الصيانة بالمركز</td>
+                    <td>تسريب • امتلاء الخزان • المحابس • العوامات</td>
+                  </tr>
+                  <tr data-rate="شهري">
+                    <td>مضخات دفع الماء</td>
+                    <td>شهري</td>
+                    <td>قسم الصيانة بالمركز</td>
+                    <td>اهتزازات • سلامة جسم الموتور/المضخة • ضغط التشغيل • سرعة التدفق</td>
+                  </tr>
+                  <tr data-rate="كل 3 شهور">
+                    <td>تكييفات الهواء الحائطية</td>
+                    <td>كل 3 شهور</td>
+                    <td>قسم الصيانة بالمركز</td>
+                    <td>وصلات كهرباء • صرف الوحدة الخارجية • حالة الموتور • حرارة مناسبة • وصلة المياه</td>
+                  </tr>
+                  <tr data-rate="أسبوعي">
+                    <td>نظام استدعاء التمريض</td>
+                    <td>أسبوعي</td>
+                    <td>قسم الصيانة</td>
+                    <td>فحص بصري • اختبار عشوائي لنقاط Call Point / Cords</td>
+                  </tr>
+                  <tr data-rate="أسبوعي">
+                    <td>كاميرات المراقبة</td>
+                    <td>أسبوعي</td>
+                    <td>تكنولوجيا المعلومات</td>
+                    <td>تيار الراك • عمل الكاميرات • تسجيل/تخزين NVR • نظافة الراك • وضوح/زوايا • سلامة الشاشات</td>
+                  </tr>
+                  <tr data-rate="يومي">
+                    <td>نظام الإذاعة الداخلية</td>
+                    <td>يومي</td>
+                    <td>تكنولوجيا المعلومات</td>
+                    <td>تيار الراك • مكبر الصوت • المايك • اختبار السماعات بالممرات • نظام الكاسيت • نظافة الراك</td>
+                  </tr>
+                  <tr data-rate="يومي">
+                    <td>لوحة إنذارات الحريق</td>
+                    <td>يومي</td>
+                    <td>مسؤول الكهرباء</td>
+                    <td>وجود إنذارات • رسالة خطأ • وضع Reset</td>
+                  </tr>
+                  <tr data-rate="شهري">
+                    <td>الثلاجة</td>
+                    <td>شهري</td>
+                    <td>فني التبريد/الصيانة</td>
+                    <td>وصلات كهرباء • ترموستات/تايمر • أبواب/جوانات • تسريب • ضوضاء</td>
+                  </tr>
+                  <tr data-rate="شهري">
+                    <td>السخان</td>
+                    <td>شهري</td>
+                    <td>الصيانة</td>
+                    <td>وصلات كهرباء • ترموستات • هيتر • صمام دخول المياه</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details style="margin-top:10px" open>
+              <summary>✅ اختبار المولد (بحمل/بدون حمل) — تعليمات أساسية</summary>
+              <ul class="list">
+                <li>بدون حمل: 5–6 دقائق مرة أسبوعياً (تسجيل في سجل المرور اليومي).</li>
+                <li>بحمل: يوم 1 من كل شهر الساعة 8 صباحاً لمدة 15–20 دقيقة (تسجيل في السجل).</li>
+                <li>طريقة اختبار بحمل: فصل مفتاح ATS عن الخط → التحميل على المولد خلال ~27 ثانية.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>💧 تطهير خزانات المياه واختبار الجودة</summary>
+              <ul class="list">
+                <li>تطهير الخزانات مرة كل شهر تحت إشراف السلامة والصحة المهنية + صحة البيئة.</li>
+                <li>سحب عينة شهرية من مياه الخزانات وعينة شهرية من محطة المياه العامة (اختبار بالمعمل الإقليمي بطنطا).</li>
+                <li>عينة مبيدات/معادن ثقيلة كل 6 أشهر.</li>
+                <li>إذا لم تطابق العينة: تطهير ثم إعادة سحب عينة بعد يومين لإعادة الاختبار.</li>
+              </ul>
+            </details>
+          </div>
+
+          <!-- CORRECTIVE -->
+          <div class="section" id="sec-corrective">
+            <h3 style="margin:0 0 10px">الإجراءات التصحيحية والتعامل مع الأعطال</h3>
+
+            <details open>
+              <summary>⚡ انقطاع الكهرباء</summary>
+              <ul class="list">
+                <li>المولد يغطي 100% من إنارة الوحدة الصحية.</li>
+                <li>اتصال بشركة الكهرباء للإبلاغ عن العطل (طوارئ شركة كهرباء: 0402224616).</li>
+                <li>توجه مسؤول الكهرباء لغرفة المولد للتأكد من التحويل.</li>
+                <li>في حال عطل ATS: التحويل اليدوي.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>🧰 أعطال المولد</summary>
+              <ul class="list">
+                <li>التواصل مع الشركة المسؤولة (المركز الهندسي للتوريدات والصيانة).</li>
+                <li>التزام حضور مندوب الشركة خلال 24 ساعة كحد أقصى وفق العقد.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>💧 انقطاع المياه وعدم كفاية الخزانات</summary>
+              <ul class="list">
+                <li>التنسيق مع مدير الوحدة والاتصال بشركة المياه (الخط الساخن 125) لإمداد بسيارات مياه.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>📡 أعطال الاتصالات</summary>
+              <ul class="list">
+                <li>مسؤول الاتصالات يتابع الأجهزة ويحدد طبيعة المشكلة.</li>
+                <li>في حالة العطل الخارجي: إبلاغ المصرية للاتصالات.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>📝 الإبلاغ عن الأعطال وتوثيقها</summary>
+              <ul class="list">
+                <li>مكتشف العطل يكتب طلب إصلاح → مسؤول الصيانة.</li>
+                <li>مسؤول الصيانة يتواصل مع الجهة المختصة عبر الهاتف/فاكس.</li>
+                <li>الأعطال الطارئة: بلاغ فوري ثم توثيق لاحق.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>🧾 صيانة الأجهزة غير الطبية (داخل/خارج الضمان)</summary>
+              <ul class="list">
+                <li>داخل الضمان: الوكيل فقط هو المسؤول.</li>
+                <li>خارج الضمان مع عقد صيانة: الشركة المتعاقدة وفق بنود العقد.</li>
+                <li>خارج الضمان بدون عقد: محاولة الإصلاح بالإدارة ثم مركز صيانة الغربية، وإذا تعذر يتم إحالة لشركات خارجية مع اعتذار رسمي.</li>
+              </ul>
+            </details>
+          </div>
+
+          <!-- KPIS -->
+          <div class="section" id="sec-kpis">
+            <h3 style="margin:0 0 10px">مؤشرات الأداء + التقييم السنوي</h3>
+
+            <div class="twoCols">
+              <div>
+                <h4 style="margin:0 0 6px">مؤشرات الأداء (KPIs)</h4>
+                <ol class="list">
+                  <li>عدد مرات أعطال المولد الكهربي.</li>
+                  <li>عدد مرات اختبار المولد بحمل.</li>
+                  <li>نسبة التقارير المطابقة لتحليل عينات مياه الشرب خلال العام.</li>
+                  <li>عدد مرات تطهير خزانات مياه الشرب خلال العام.</li>
+                </ol>
+              </div>
+              <div>
+                <h4 style="margin:0 0 6px">التقييم السنوي</h4>
+                <ul class="list">
+                  <li>تحديث سنوي بعد تقييم تحقيق أهداف الخطة.</li>
+                  <li>معالجة الثغرات التي تظهر أثناء التطبيق.</li>
+                  <li>مراجعة التقارير وقوائم المرور واستحداث ما يلزم.</li>
+                </ul>
+                <div class="note">
+                  <strong>مين المسؤول عن التقييم؟</strong><br/>
+                  إدارة الوحدة الصحية • قسم الصيانة العامة بالإدارة • السلامة والصحة المهنية • مكافحة العدوى • الجودة
+                </div>
+              </div>
+            </div>
+
+            <details style="margin-top:10px">
+              <summary>📈 نموذج سريع لتسجيل مؤشراتك (اختياري)</summary>
+              <div class="formgrid">
+                <div>
+                  <label>سنة القياس</label>
+                  <input id="kYear" type="number" value="2026" />
+                </div>
+                <div>
+                  <label>أعطال المولد (عدد)</label>
+                  <input id="kGenFaults" type="number" value="0" />
+                </div>
+                <div>
+                  <label>اختبارات بحمل (عدد)</label>
+                  <input id="kLoadTests" type="number" value="0" />
+                </div>
+                <div>
+                  <label>تقارير مطابقة للمياه (%)</label>
+                  <input id="kWaterOK" type="number" min="0" max="100" value="100" />
+                </div>
+                <div>
+                  <label>عدد مرات تطهير الخزانات</label>
+                  <input id="kTankClean" type="number" value="12" />
+                </div>
+                <div style="display:flex; align-items:flex-end; gap:10px">
+                  <button class="btn primary" type="button" id="saveKpi">💾 حفظ محلي</button>
+                  <button class="btn" type="button" id="loadKpi">⏎ استرجاع</button>
+                </div>
+              </div>
+              <p class="muted" style="margin-top:8px">* الحفظ محلي على نفس الجهاز (LocalStorage) بدون إنترنت.</p>
+            </details>
+          </div>
+
+          <!-- FORMS -->
+          <div class="section" id="sec-forms">
+            <h3 style="margin:0 0 10px">النماذج والسجلات (جاهزة للطباعة)</h3>
+            <p class="muted" style="margin:0">اكتب بيانات نموذج “بلاغ بعطل مرفق” ثم اطبع الصفحة (زر طباعة/PDF).</p>
+
+            <details open>
+              <summary>🧾 نموذج بلاغ بعطل مرفق (Interactive)</summary>
+
+              <div class="formgrid">
+                <div>
+                  <label>اسم الجهاز/المرفق</label>
+                  <input id="fAssetName" placeholder="مثال: مولد كهربائي / مضخة مياه..." />
+                </div>
+                <div>
+                  <label>رقم المسلسل</label>
+                  <input id="fSerial" placeholder="..." />
+                </div>
+                <div>
+                  <label>الماركة / الموديل</label>
+                  <input id="fBrandModel" placeholder="..." />
+                </div>
+                <div>
+                  <label>القسم الموجود به</label>
+                  <input id="fDept" placeholder="..." />
+                </div>
+
+                <div>
+                  <label>عقد الصيانة</label>
+                  <select id="fContract">
+                    <option>شامل</option>
+                    <option>غير شامل</option>
+                    <option>ليس له عقد</option>
+                    <option>ضمان</option>
+                  </select>
+                </div>
+                <div>
+                  <label>تاريخ/وقت البلاغ</label>
+                  <input id="fWhen" type="datetime-local" />
+                </div>
+
+                <div>
+                  <label>اسم المبلغ</label>
+                  <input id="fReporter" placeholder="..." />
+                </div>
+                <div>
+                  <label>اسم مستلم البلاغ</label>
+                  <input id="fReceiver" placeholder="..." />
+                </div>
+
+                <div style="grid-column:1/-1">
+                  <label>نوع الشكوى / وصف العطل</label>
+                  <textarea id="fFaultDesc" placeholder="اكتب وصف العطل بالتفصيل..."></textarea>
+                </div>
+
+                <div style="grid-column:1/-1">
+                  <label>الإجراءات المتخذة / قطع الغيار المطلوبة</label>
+                  <textarea id="fActions" placeholder="الإجراء المتخذ + قطع الغيار المطلوبة/التي تم تركيبها..."></textarea>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px">
+                <button class="btn primary" type="button" id="saveForm">💾 حفظ النموذج</button>
+                <button class="btn" type="button" id="clearForm">🧹 تفريغ</button>
+              </div>
+
+              <div class="note">
+                <strong>تذكير توثيقي:</strong> بعد البلاغ يتم تسجيله في “سجل الأعطال” + تعليق لافتة (معطل) حتى الإصلاح.
+              </div>
+            </details>
+
+            <details>
+              <summary>📒 سجلات المرور (حسب الخطة)</summary>
+              <ul class="list">
+                <li>سجل المرور اليومي على المولد (قراءات/إنذارات/وقود/ساعات تشغيل...).</li>
+                <li>سجل المرور الأسبوعي على لوحات الكهرباء الأساسية والفرعية.</li>
+                <li>سجل المرور الأسبوعي على مرافق المياه.</li>
+                <li>سجل المرور على نظام استدعاء التمريض.</li>
+                <li>سجل المرور على كاميرات المراقبة.</li>
+                <li>سجل المرور اليومي على نظام الإذاعة الداخلية.</li>
+                <li>سجل المرور اليومي على لوحة إنذارات الحريق.</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>🪪 كروت التعريف والصيانة الدورية</summary>
+              <ul class="list">
+                <li>كارت تعريف الجهاز: (الاسم/الماركة/الموديل/المسلسل/القسم).</li>
+                <li>كارت الصيانة الدورية: (تاريخ الحالية/القادمة/القائم بالصيانة).</li>
+              </ul>
+            </details>
+          </div>
+
+          <!-- REFS -->
+          <div class="section" id="sec-refs">
+            <h3 style="margin:0 0 10px">المراجع والمرفقات</h3>
+            <ul class="list">
+              <li>معايير اعتماد الوحدة الصحية <strong>GAHAR 2025</strong>.</li>
+              <li>قرار وزير الصحة والسكان رقم (458) لسنة 2007 بشأن معايير المياه الصالحة للشرب.</li>
+              <li>قرار 301 لسنة 1995 بشأن التعليمات عند أخذ عينات المياه للتحليل.</li>
+            </ul>
+            <div class="note">
+              <strong>مرفقات بالخطة:</strong> قوائم حصر المرافق • مخططات نظام المرافق • سجلات التدريب • كروت مؤشرات الأداء • سجلات المرور • عقود الصيانة • تقارير الشركات.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer" style="margin-top:16px">
+      مصدر البيانات: خطة إدارة المرافق (الملف المرفوع) :contentReference[oaicite:1]{index=1}
+    </div>
+  </main>
+
+  <script>
+    // ---------- Navigation ----------
+    const nav = document.getElementById('nav');
+    const sections = [...document.querySelectorAll('.section')];
+    const title = document.getElementById('sectionTitle');
+    const badge = document.getElementById('filterBadge');
+
+    nav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.navbtn');
+      if(!btn) return;
+      [...nav.querySelectorAll('.navbtn')].forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const id = btn.dataset.target;
+      sections.forEach(s => s.classList.toggle('active', s.id === id));
+      const label = btn.textContent.replace('›','').trim();
+      title.textContent = label;
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+    // ---------- Theme ----------
+    const themeBtn = document.getElementById('toggleTheme');
+    themeBtn.addEventListener('click', () => {
+      const root = document.body;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('fm_theme', next);
+    });
+    const savedTheme = localStorage.getItem('fm_theme');
+    if(savedTheme) document.body.setAttribute('data-theme', savedTheme);
+
+    // ---------- Print ----------
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    // ---------- Search (client-side text highlight + section filtering) ----------
+    const q = document.getElementById('q');
+    const originalHTML = new Map();
+    sections.forEach(s => originalHTML.set(s.id, s.innerHTML));
+
+    function clearHighlights(){
+      sections.forEach(s => s.innerHTML = originalHTML.get(s.id));
+    }
+
+    function escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function applySearch(term){
+      clearHighlights();
+      if(!term){
+        badge.textContent = 'بدون فلترة';
+        badge.className = 'badge warn';
+        return;
+      }
+      const re = new RegExp(escapeRegExp(term), 'gi');
+
+      let hits = 0;
+      sections.forEach(s => {
+        const html = s.innerHTML;
+        if(re.test(html)){
+          s.innerHTML = html.replace(re, (m)=>`<mark style="background: rgba(255,204,102,.35); color: inherit; padding: 0 3px; border-radius:6px">${m}</mark>`);
+          hits++;
+        }
+      });
+
+      badge.textContent = `بحث: "${term}" • نتائج: ${hits}`;
+      badge.className = 'badge ok';
+    }
+
+    q.addEventListener('input', () => applySearch(q.value.trim()));
+
+    // ---------- Schedule filters ----------
+    const chips = document.getElementById('chips');
+    const table = document.getElementById('scheduleTable');
+    const rows = [...table.querySelectorAll('tbody tr')];
+
+    function setChipActive(rate){
+      [...chips.querySelectorAll('.chip')].forEach(c => c.classList.toggle('active', c.dataset.rate === rate));
+    }
+
+    function filterSchedule(rate){
+      rows.forEach(r => {
+        const rRate = r.getAttribute('data-rate') || '';
+        if(rate === 'all') r.style.display = '';
+        else r.style.display = (rRate === rate) ? '' : 'none';
+      });
+      badge.textContent = rate === 'all' ? 'فلتر: الكل' : `فلتر: ${rate}`;
+      badge.className = 'badge warn';
+    }
+
+    chips.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if(!chip) return;
+      const rate = chip.dataset.rate;
+      setChipActive(rate);
+      // normalize common typos in dataset:
+      const normalized = (rate === 'اسبوعيا') ? 'أسبوعي' : rate;
+      filterSchedule(normalized === rate ? rate : normalized);
+    });
+
+    // ---------- KPI local save ----------
+    const kpiFields = ["kYear","kGenFaults","kLoadTests","kWaterOK","kTankClean"];
+    document.getElementById('saveKpi').addEventListener('click', ()=>{
+      const data = {};
+      kpiFields.forEach(id => data[id] = document.getElementById(id).value);
+      localStorage.setItem('fm_kpis', JSON.stringify(data));
+      alert('تم حفظ مؤشرات الأداء محليًا على الجهاز ✅');
+    });
+    document.getElementById('loadKpi').addEventListener('click', ()=>{
+      const raw = localStorage.getItem('fm_kpis');
+      if(!raw) return alert('لا يوجد بيانات محفوظة بعد.');
+      const data = JSON.parse(raw);
+      kpiFields.forEach(id => { if(data[id] !== undefined) document.getElementById(id).value = data[id]; });
+      alert('تم استرجاع مؤشرات الأداء ✅');
+    });
+
+    // ---------- Form local save ----------
+    const formIds = ["fAssetName","fSerial","fBrandModel","fDept","fContract","fWhen","fReporter","fReceiver","fFaultDesc","fActions"];
+    document.getElementById('saveForm').addEventListener('click', ()=>{
+      const data = {};
+      formIds.forEach(id => data[id] = document.getElementById(id).value);
+      localStorage.setItem('fm_fault_form', JSON.stringify(data));
+      alert('تم حفظ نموذج البلاغ ✅');
+    });
+    document.getElementById('clearForm').addEventListener('click', ()=>{
+      formIds.forEach(id => document.getElementById(id).value = '');
+    });
+    // auto-load form if exists
+    (function(){
+      const raw = localStorage.getItem('fm_fault_form');
+      if(!raw) return;
+      try{
+        const data = JSON.parse(raw);
+        formIds.forEach(id => { if(data[id] !== undefined) document.getElementById(id).value = data[id]; });
+      }catch(e){}
+    })();
+
+    // Default schedule filter = all
+    filterSchedule('all');
+  </script>
+</body>
+</html>
